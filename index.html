@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vehicle Management System | Teaching Hospital – Batticaloa</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    :root {
+      --blue-950: #061830;
+      --blue-900: #0a264d;
+      --blue-800: #113b73;
+      --blue-600: #0284c7;
+      --blue-500: #0ea5e9;
+      --sky-400: #38bdf8;
+      --sky-300: #7dd3fc;
+      --cyan-400: #22d3ee;
+      --slate-900: #0f172a;
+      --slate-600: #475569;
+      --slate-400: #94a3b8;
+      --slate-200: #e2e8f0;
+      --slate-50: #f3f8fe;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--slate-900);
+      background-color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* =========================================
+       Circular Logo Loader (Page Load & Redirect)
+       ========================================= */
+    .logo-loader-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #0e3366 0%, var(--blue-950) 80%);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      opacity: 1;
+      pointer-events: all;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease;
+    }
+
+    .logo-loader-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    .logo-loader-screen.active {
+      opacity: 1;
+      pointer-events: all;
+      visibility: visible;
+    }
+
+    .orbit-stage {
+      position: relative;
+      width: 136px;
+      height: 136px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Outer Rotating Ring */
+    .orbit-ring-outer {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid rgba(125, 211, 252, 0.16);
+      border-top-color: var(--sky-400);
+      border-right-color: var(--cyan-400);
+      animation: orbitSpin 1.35s linear infinite;
+    }
+
+    /* Inner Counter-Rotating Ring */
+    .orbit-ring-inner {
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      border: 2px dashed rgba(186, 230, 253, 0.35);
+      animation: orbitSpinReverse 2.4s linear infinite;
+    }
+
+    /* Orbiting Dot on Outer Ring */
+    .orbit-dot {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      animation: orbitSpin 1.35s linear infinite;
+    }
+
+    .orbit-dot::before {
+      content: '';
+      position: absolute;
+      top: -3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #7dd3fc;
+      box-shadow: 0 0 12px #38bdf8;
+    }
+
+    /* Center Logo Circle */
+    .loader-logo-core {
+      position: relative;
+      z-index: 2;
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: #ffffff;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 0 5px rgba(56, 189, 248, 0.18);
+      animation: logoPulse 2s ease-in-out infinite;
+    }
+
+    .loader-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .loader-logo-fallback {
+      display: none;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--blue-900), var(--blue-600));
+      color: #ffffff;
+      font-size: 1.8rem;
+    }
+
+    .loader-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      text-align: center;
+      padding: 0 1rem;
+    }
+
+    .loader-subtitle {
+      font-size: 0.86rem;
+      color: var(--sky-300);
+      margin-top: 0.35rem;
+      text-align: center;
+      padding: 0 1rem;
+    }
+
+    @keyframes orbitSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes orbitSpinReverse {
+      to { transform: rotate(-360deg); }
+    }
+
+    @keyframes logoPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* =========================================
+       Split Screen Layout
+       ========================================= */
+    .split-layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      min-height: calc(100vh - 54px);
+    }
+
+    /* Left Column: Clean Institutional Entry */
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2.5rem 4.5rem;
+      background: #ffffff;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Top Brand Bar */
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 0.95rem;
+      animation: fadeDown 0.6s ease-out forwards;
+    }
+
+    .brand-logo-box {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.14);
+    }
+
+    .brand-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 4px;
+      display: block;
+    }
+
+    .brand-fallback-icon {
+      display: none;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--blue-900), var(--blue-600));
+      color: #ffffff;
+      font-size: 1.25rem;
+    }
+
+    .brand-meta {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-org {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--blue-900);
+      letter-spacing: 0.02em;
+    }
+
+    .brand-dept {
+      font-size: 0.78rem;
+      color: var(--slate-600);
+      font-weight: 500;
+    }
+
+    /* Hero Content Area */
+    .hero-content {
+      max-width: 560px;
+      margin: auto 0;
+      padding: 2.5rem 0;
+    }
+
+    .subtitle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: var(--blue-600);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      margin-bottom: 1.35rem;
+      animation: fadeUp 0.65s ease-out 0.1s both;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--blue-500);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.24);
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.75; }
+    }
+
+    .main-heading {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(2.1rem, 3.8vw, 3.1rem);
+      font-weight: 800;
+      line-height: 1.14;
+      color: var(--blue-950);
+      letter-spacing: -0.025em;
+      margin-bottom: 1.25rem;
+      animation: fadeUp 0.65s ease-out 0.2s both;
+    }
+
+    .main-heading span {
+      background: linear-gradient(135deg, var(--blue-600), var(--sky-400));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-description {
+      font-size: 1.05rem;
+      line-height: 1.65;
+      color: var(--slate-600);
+      margin-bottom: 2.25rem;
+      animation: fadeUp 0.65s ease-out 0.3s both;
+    }
+
+    /* CTA Button */
+    .cta-group {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      animation: fadeUp 0.65s ease-out 0.4s both;
+    }
+
+    .btn-get-started {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.85rem;
+      background: linear-gradient(135deg, var(--blue-900) 0%, var(--blue-600) 55%, var(--blue-500) 100%);
+      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 1.1rem 2.5rem;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(2, 132, 199, 0.3);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+      overflow: hidden;
+    }
+
+    .btn-get-started::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.6s ease;
+    }
+
+    .btn-get-started:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 35px rgba(2, 132, 199, 0.42);
+    }
+
+    .btn-get-started:hover::after {
+      left: 140%;
+    }
+
+    .btn-get-started:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-get-started .icon-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      transition: transform 0.25s ease;
+    }
+
+    .btn-get-started:hover .icon-circle {
+      transform: translateX(4px);
+    }
+
+    /* Quick Trust Badges at bottom of left panel */
+    .trust-strip {
+      display: flex;
+      gap: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--slate-200);
+      animation: fadeUp 0.65s ease-out 0.5s both;
+    }
+
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.83rem;
+      font-weight: 500;
+      color: var(--slate-600);
+    }
+
+    .trust-item i {
+      color: var(--blue-600);
+      font-size: 1rem;
+    }
+
+    /* Right Column: Deep Royal & Sky Blue Fleet Visual Panel */
+    .right-panel {
+      background: radial-gradient(circle at top right, #1d4ed8 0%, var(--blue-900) 45%, var(--blue-950) 85%);
+      color: #ffffff;
+      padding: 3rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle Tech Grid Overlay */
+    .right-panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: 
+        linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+    }
+
+    /* Glowing Sky Blue Orb */
+    .glow-orb {
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.28) 0%, transparent 70%);
+      top: 15%;
+      right: -60px;
+      pointer-events: none;
+    }
+
+    /* Floating UI Preview Cards */
+    .showcase-stack {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 390px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.075);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(186, 230, 253, 0.18);
+      border-radius: 18px;
+      padding: 1.35rem 1.5rem;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(125, 211, 252, 0.55);
+    }
+
+    .card-1 { animation: floatCard 6s ease-in-out infinite alternate; }
+    .card-2 { animation: floatCard 6s ease-in-out 1.5s infinite alternate; }
+    .card-3 { animation: floatCard 6s ease-in-out 3s infinite alternate; }
+
+    @keyframes floatCard {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-6px); }
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .icon-sky { background: rgba(56, 189, 248, 0.22); color: #38bdf8; }
+    .icon-azure { background: rgba(96, 165, 250, 0.24); color: #93c5fd; }
+    .icon-cyan { background: rgba(34, 211, 238, 0.2); color: #67e8f9; }
+
+    .card-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(186, 230, 253, 0.14);
+      color: #e0f2fe;
+    }
+
+    .card-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.3rem;
+    }
+
+    .card-sub {
+      font-size: 0.84rem;
+      color: #dbeafe;
+      opacity: 0.9;
+      line-height: 1.5;
+    }
+
+    /* Ripple Animation */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.45);
+      transform: scale(0);
+      animation: rippleAnim 0.6s linear;
+      pointer-events: none;
+    }
+
+    @keyframes rippleAnim {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Footer */
+    footer {
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--slate-50);
+      border-top: 1px solid #dbeafe;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--slate-600);
+      padding: 0 1rem;
+      text-align: center;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .left-panel {
+        padding: 2.5rem 2.75rem;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .split-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .left-panel {
+        padding: 2.25rem 1.5rem;
+      }
+
+      .hero-content {
+        padding: 2.5rem 0 2rem;
+      }
+
+      .right-panel {
+        padding: 2.75rem 1.5rem;
+      }
+
+      .trust-strip {
+        flex-wrap: wrap;
+        gap: 1rem 1.75rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .btn-get-started {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Circular Logo Splash / Redirect Overlay -->
+  <div id="logoLoader" class="logo-loader-screen" role="status" aria-live="polite">
+    <div class="orbit-stage" aria-hidden="true">
+      <div class="orbit-ring-outer"></div>
+      <div class="orbit-ring-inner"></div>
+      <div class="orbit-dot"></div>
+      <div class="loader-logo-core">
+        <img
+          src="https://lh3.googleusercontent.com/d/1gEYGei3vucmstUUtZ5Ne4vhXo-7O-Nh3"
+          alt="Teaching Hospital – Batticaloa Logo"
+          class="loader-logo-img"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+        />
+        <div class="loader-logo-fallback">
+          <i class="fa-solid fa-hospital"></i>
+        </div>
+      </div>
+    </div>
+    <div id="loaderTitle" class="loader-title">VEHICLE MANAGEMENT SYSTEM</div>
+    <div id="loaderSubtitle" class="loader-subtitle">Teaching Hospital – Batticaloa</div>
+  </div>
+
+  <div class="split-layout">
+    <!-- Left Panel: Official Welcome & Action -->
+    <section class="left-panel" aria-labelledby="main-title">
+      
+      <!-- Header Emblem with Logo -->
+      <header class="brand-header">
+        <div class="brand-logo-box">
+          <img
+            src="https://lh3.googleusercontent.com/d/1gEYGei3vucmstUUtZ5Ne4vhXo-7O-Nh3"
+            alt="Teaching Hospital – Batticaloa Logo"
+            class="brand-logo-img"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div class="brand-fallback-icon" aria-hidden="true">
+            <i class="fa-solid fa-hospital"></i>
+          </div>
+        </div>
+        <div class="brand-meta">
+          <span class="brand-org">TEACHING HOSPITAL – BATTICALOA</span>
+          <span class="brand-dept">Transport &amp; Fleet Administration</span>
+        </div>
+      </header>
+
+      <!-- Main Hero Copy -->
+      <div class="hero-content">
+        <div class="subtitle-pill">
+          <span class="status-dot"></span>
+          <span>TEACHING HOSPITAL – BATTICALOA</span>
+        </div>
+
+        <h1 id="main-title" class="main-heading">
+          VEHICLE <span>MANAGEMENT</span> SYSTEM
+        </h1>
+
+        <p class="hero-description">
+          Streamlined digital operations for hospital ambulance dispatch, official vehicle scheduling, mileage logging, and real-time fleet oversight.
+        </p>
+
+        <div class="cta-group">
+          <button id="getStartedBtn" class="btn-get-started" type="button">
+            <span>GET STARTED</span>
+            <span class="icon-circle">
+              <i class="fa-solid fa-arrow-right"></i>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Institutional Highlights -->
+      <div class="trust-strip">
+        <div class="trust-item">
+          <i class="fa-solid fa-lock"></i>
+          <span>Authorized Access</span>
+        </div>
+        <div class="trust-item">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span>24/7 Fleet Operations</span>
+        </div>
+        <div class="trust-item">
+          <i class="fa-solid fa-file-shield"></i>
+          <span>Verified Digital Logs</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Right Panel: Fleet System Capabilities Showcase -->
+    <aside class="right-panel" aria-label="System Overview">
+      <div class="glow-orb"></div>
+
+      <div class="showcase-stack">
+        <div class="glass-card card-1">
+          <div class="card-header">
+            <div class="card-icon icon-sky">
+              <i class="fa-solid fa-truck-medical"></i>
+            </div>
+            <span class="card-tag">Dispatch &amp; Routing</span>
+          </div>
+          <div class="card-title">Official Journey Logging</div>
+          <div class="card-sub">Official Journey Logging Accurate recording of departure, destination, and driver assignments.</div>
+        </div>
+
+        <div class="glass-card card-2">
+          <div class="card-header">
+            <div class="card-icon icon-azure">
+              <i class="fa-solid fa-gauge-high"></i>
+            </div>
+            <span class="card-tag">Live Visibility</span>
+          </div>
+          <div class="card-title">Real-Time Fleet Status</div>
+          <div class="card-sub">Instant operational overview of active dispatches, available ambulances, and administrative vehicles.</div>
+        </div>
+
+        <div class="glass-card card-3">
+          <div class="card-header">
+            <div class="card-icon icon-cyan">
+              <i class="fa-solid fa-clipboard-check"></i>
+            </div>
+            <span class="card-tag">Governance</span>
+          </div>
+          <div class="card-title">Audit-Ready Records</div>
+          <div class="card-sub">Structured digital records ensuring accountability, accurate tracking of patient journeys and bystander details, and transparent reporting.</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    &copy; 2026 - Teaching Hospital Batticaloa
+  </footer>
+
+  <script>
+    const targetUrl = "https://script.google.com/macros/s/AKfycbzEqe4XN0wlJKqWEorwnBjD00DxX7QCAfEgU73Lg4p7XGK_4Dnzsyg_j5og7MiNQDMx/exec";
+    const getStartedBtn = document.getElementById("getStartedBtn");
+    const logoLoader = document.getElementById("logoLoader");
+    const loaderTitle = document.getElementById("loaderTitle");
+    const loaderSubtitle = document.getElementById("loaderSubtitle");
+
+    // Initial page load circular logo animation
+    window.addEventListener("load", function () {
+      setTimeout(() => {
+        logoLoader.classList.add("hidden");
+      }, 950);
+    });
+
+    // Redirect with circular logo animation
+    getStartedBtn.addEventListener("click", function (e) {
+      const rect = this.getBoundingClientRect();
+      const ripple = document.createElement("span");
+      const size = Math.max(rect.width, rect.height);
+      ripple.style.width = ripple.style.height = `${size}px`;
+      ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+      ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+      ripple.classList.add("ripple");
+      this.appendChild(ripple);
+
+      loaderTitle.textContent = "Launching Vehicle Management System...";
+      loaderSubtitle.textContent = "Teaching Hospital – Batticaloa";
+
+      setTimeout(() => {
+        logoLoader.classList.remove("hidden");
+        logoLoader.classList.add("active");
+      }, 150);
+
+      setTimeout(() => {
+        window.location.href = targetUrl;
+      }, 750);
+    });
+  </script>
+
+</body>
+</html>
